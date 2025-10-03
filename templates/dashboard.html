@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css?v={{ timestamp }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-tachometer-alt"></i> System Dashboard</h1>
+            <div class="header-controls">
+                <button id="refreshBtn" class="btn btn-primary">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+                <div class="auto-refresh">
+                    <label>
+                        <input type="checkbox" id="autoRefresh"> Auto Refresh (5s)
+                    </label>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab(event, 'systemTab')">
+                <i class="fas fa-microchip"></i> System Monitor
+            </button>
+            <button class="tab-button" onclick="openTab(event, 'fileTab')">
+                <i class="fas fa-folder"></i> File Explorer
+            </button>
+            <button class="tab-button" onclick="openTab(event, 'scheduleTab')">
+                <i class="fas fa-calendar-alt"></i> My Schedule
+            </button>
+            <button class="tab-button" onclick="openTab(event, 'aiTab')">
+                <i class="fas fa-robot"></i> AI Assistant
+            </button>
+        </div>
+
+        <!-- System Monitor Tab -->
+        <div id="systemTab" class="tab-content active">
+            <div class="grid">
+                <!-- System Overview -->
+                <div class="card">
+                    <h3><i class="fas fa-info-circle"></i> System Overview</h3>
+                    <div id="systemOverview">Loading...</div>
+                </div>
+
+                <!-- CPU Usage -->
+                <div class="card">
+                    <h3><i class="fas fa-microchip"></i> CPU Usage</h3>
+                    <div class="chart-container">
+                        <canvas id="cpuChart"></canvas>
+                    </div>
+                    <div id="cpuInfo" class="info-text"></div>
+                </div>
+
+                <!-- Memory Usage -->
+                <div class="card">
+                    <h3><i class="fas fa-memory"></i> Memory Usage</h3>
+                    <div class="chart-container">
+                        <canvas id="memoryChart"></canvas>
+                    </div>
+                    <div id="memoryInfo" class="info-text"></div>
+                </div>
+
+                <!-- Disk Usage -->
+                <div class="card">
+                    <h3><i class="fas fa-hdd"></i> Disk Usage</h3>
+                    <div id="diskInfo">Loading...</div>
+                </div>
+
+                <!-- GPU Usage -->
+                <div class="card">
+                    <h3><i class="fas fa-tv"></i> GPU Usage</h3>
+                    <div id="gpuInfo">Loading...</div>
+                </div>
+
+                <!-- Battery Status -->
+                <div class="card">
+                    <h3><i class="fas fa-battery-half"></i> Battery Status</h3>
+                    <div id="batteryInfo">Loading...</div>
+                </div>
+
+                <!-- Network Usage -->
+                <div class="card">
+                    <h3><i class="fas fa-network-wired"></i> Network</h3>
+                    <div id="networkInfo">Loading...</div>
+                </div>
+
+                <!-- Top Processes -->
+                <div class="card full-width">
+                    <h3><i class="fas fa-tasks"></i> Top Processes</h3>
+                    <div id="processInfo">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Explorer Tab -->
+        <div id="fileTab" class="tab-content">
+            <div class="file-explorer">
+                <div class="file-toolbar">
+                    <div class="path-bar">
+                        <button id="backBtn" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button id="upBtn" class="btn btn-secondary">
+                            <i class="fas fa-arrow-up"></i> Up
+                        </button>
+                        <input type="text" id="pathInput" placeholder="Enter path..." />
+                        <button id="goBtn" class="btn btn-primary">Go</button>
+                    </div>
+                    <div class="file-actions">
+                        <button id="newFolderBtn" class="btn btn-success">
+                            <i class="fas fa-folder-plus"></i> New Folder
+                        </button>
+                        <button id="newFileBtn" class="btn btn-success">
+                            <i class="fas fa-file-plus"></i> New File
+                        </button>
+                        <input type="file" id="uploadInput" style="display: none;" multiple>
+                        <button id="uploadBtn" class="btn btn-info">
+                            <i class="fas fa-upload"></i> Upload
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search files and folders...">
+                    <button id="searchBtn" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <label>
+                        <input type="checkbox" id="recursiveSearch" checked> Recursive
+                    </label>
+                    <label>
+                        <input type="checkbox" id="calculateSizes" checked> Show Folder Sizes
+                    </label>
+                </div>
+
+                <div class="drives-bar" id="drivesBar">
+                    Loading drives...
+                </div>
+
+                <div class="file-list-container">
+                    <div class="sort-controls">
+                        <span>Sort by:</span>
+                        <select id="sortBy">
+                            <option value="name">Name</option>
+                            <option value="size">Size</option>
+                            <option value="modified">Date Modified</option>
+                            <option value="type">Type</option>
+                        </select>
+                        <select id="sortOrder">
+                            <option value="asc">Ascending</option>
+                            <option value="desc">Descending</option>
+                        </select>
+                        <label>
+                            <input type="checkbox" id="foldersFirst" checked> Folders First
+                        </label>
+                    </div>
+                    <table class="file-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" onclick="dashboard.sortBy('name')">
+                                    Name <i class="fas fa-sort" id="sort-name"></i>
+                                </th>
+                                <th class="sortable" onclick="dashboard.sortBy('size')">
+                                    Size <i class="fas fa-sort" id="sort-size"></i>
+                                </th>
+                                <th class="sortable" onclick="dashboard.sortBy('modified')">
+                                    Modified <i class="fas fa-sort" id="sort-modified"></i>
+                                </th>
+                                <th class="sortable" onclick="dashboard.sortBy('type')">
+                                    Type <i class="fas fa-sort" id="sort-type"></i>
+                                </th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fileList">
+                            <tr><td colspan="5">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Schedule Tab -->
+        <div id="scheduleTab" class="tab-content">
+            <div class="schedule-container">
+                <div class="schedule-header">
+                    <h2><i class="fas fa-calendar-alt"></i> My Schedule</h2>
+                    <div class="schedule-controls">
+                        <button id="addEventBtn" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Event
+                        </button>
+                        <button id="todayBtn" class="btn btn-primary">
+                            <i class="fas fa-calendar-day"></i> Today
+                        </button>
+                        <div class="view-toggle">
+                            <button id="dayViewBtn" class="btn btn-secondary active">Day</button>
+                            <button id="weekViewBtn" class="btn btn-secondary">Week</button>
+                            <button id="monthViewBtn" class="btn btn-secondary">Month</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="schedule-navigation">
+                    <button id="prevBtn" class="btn btn-secondary">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div id="currentDate" class="current-date">
+                        <h3>Loading...</h3>
+                    </div>
+                    <button id="nextBtn" class="btn btn-secondary">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="schedule-content">
+                    <!-- Day View -->
+                    <div id="dayView" class="schedule-view active">
+                        <div class="time-slots">
+                            <div class="time-column">
+                                <!-- Time slots will be generated dynamically -->
+                            </div>
+                            <div class="events-column">
+                                <div id="dayEvents" class="events-container">
+                                    <!-- Events will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Week View -->
+                    <div id="weekView" class="schedule-view">
+                        <div class="week-header">
+                            <!-- Days of week headers -->
+                        </div>
+                        <div class="week-grid">
+                            <div id="weekEvents" class="week-events">
+                                <!-- Week events will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Month View -->
+                    <div id="monthView" class="schedule-view">
+                        <div class="month-grid">
+                            <div id="monthCalendar" class="calendar-grid">
+                                <!-- Month calendar will be generated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Details Panel -->
+                <div id="eventDetails" class="event-details">
+                    <div class="event-form">
+                        <h3>Event Details</h3>
+                        <form id="eventForm">
+                            <div class="form-group">
+                                <label for="eventTitle">Title:</label>
+                                <input type="text" id="eventTitle" required>
+                            </div>
+                            <div class="form-group date-range-group">
+                                <div class="date-field">
+                                    <label for="eventStartDate">Start Date:</label>
+                                    <input type="date" id="eventStartDate" required>
+                                </div>
+                                <div class="date-field">
+                                    <label for="eventEndDate">End Date:</label>
+                                    <input type="date" id="eventEndDate" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="allDayEvent"> All Day Event
+                                </label>
+                            </div>
+                            <div class="form-group time-group" id="timeGroup">
+                                <div class="time-field">
+                                    <label for="eventStartTime">Start Time:</label>
+                                    <input type="time" id="eventStartTime">
+                                </div>
+                                <div class="time-field">
+                                    <label for="eventEndTime">End Time:</label>
+                                    <input type="time" id="eventEndTime">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventDescription">Description:</label>
+                                <textarea id="eventDescription" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventCategory">Category:</label>
+                                <select id="eventCategory">
+                                    <option value="work">Work</option>
+                                    <option value="personal">Personal</option>
+                                    <option value="meeting">Meeting</option>
+                                    <option value="appointment">Appointment</option>
+                                    <option value="reminder">Reminder</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success">Save Event</button>
+                                <button type="button" id="cancelEventBtn" class="btn btn-secondary">Cancel</button>
+                                <button type="button" id="deleteEventBtn" class="btn btn-danger" style="display: none;">Delete</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Tab -->
+        <div id="aiTab" class="tab-content">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2><i class="fas fa-robot"></i> AI Assistant</h2>
+                    <div class="chat-controls">
+                        <button id="clearChatBtn" class="btn btn-secondary">
+                            <i class="fas fa-trash"></i> Clear Chat
+                        </button>
+                        <div class="model-selector">
+                            <label for="modelSelect">Model:</label>
+                            <select id="modelSelect" class="form-control">
+                                <option value="llama2">Llama 2</option>
+                                <option value="codellama">Code Llama</option>
+                                <option value="mistral">Mistral</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message assistant-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-text">
+                                Hello! I'm your AI assistant powered by Ollama.<br><br>
+                                <strong>Setup Instructions:</strong><br>
+                                1. Install Ollama from <a href="https://ollama.ai" target="_blank">https://ollama.ai</a><br>
+                                2. Run: <code>ollama serve</code><br>
+                                3. Pull a model: <code>ollama pull llama2</code><br><br>
+                                Once Ollama is running, I'll be ready to help you!
+                            </div>
+                            <div class="message-time" id="welcomeTime"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <textarea id="chatInput" 
+                                  placeholder="Type your message here... (Shift+Enter for new line, Enter to send)"
+                                  rows="1"></textarea>
+                        <button id="sendMessageBtn" class="btn btn-primary" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="chat-status" id="chatStatus">
+                        <span class="status-indicator" id="statusIndicator">●</span>
+                        <span id="statusText">Ready</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="/static/dashboard.js?v={{ timestamp }}"></script>
+</body>
+</html>

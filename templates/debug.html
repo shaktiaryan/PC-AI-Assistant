@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser Debug - Schedule Tab</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug-info { background: #f0f0f0; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .schedule-test { background: rgba(255, 255, 255, 0.95); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .btn { padding: 8px 12px; margin: 5px; border: 1px solid #ddd; background: #fff; cursor: pointer; }
+        .btn:hover { background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Browser Debug Information</h1>
+    
+    <div class="debug-info">
+        <h3>Browser Information</h3>
+        <p><strong>User Agent:</strong> <span id="userAgent"></span></p>
+        <p><strong>Browser:</strong> <span id="browserName"></span></p>
+        <p><strong>Viewport:</strong> <span id="viewport"></span></p>
+        <p><strong>CSS Support:</strong> <span id="cssSupport"></span></p>
+    </div>
+
+    <div class="debug-info">
+        <h3>Resource Loading Test</h3>
+        <p>Font Awesome Test: <i class="fas fa-calendar-alt"></i> <span id="fontAwesome"></span></p>
+        <p>CSS Variables: <span id="cssVariables"></span></p>
+        <p>Flexbox: <span id="flexbox"></span></p>
+    </div>
+
+    <div class="schedule-test">
+        <h3>Schedule Tab Simulation</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>My Schedule</h2>
+            <div>
+                <button class="btn">Add Event</button>
+                <button class="btn">Today</button>
+            </div>
+        </div>
+        <div style="margin: 20px 0; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button class="btn">&lt;</button>
+                <h3>Current Date Test</h3>
+                <button class="btn">&gt;</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="debug-info">
+        <h3>Links to Test</h3>
+        <p><a href="http://127.0.0.1:8000" target="_blank">Main Dashboard</a></p>
+        <p><a href="http://127.0.0.1:8000/static/style.css" target="_blank">CSS File</a></p>
+        <p><a href="http://127.0.0.1:8000/static/dashboard.js" target="_blank">JavaScript File</a></p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script>
+        // Browser detection
+        document.getElementById('userAgent').textContent = navigator.userAgent;
+        
+        let browserName = 'Unknown';
+        if (navigator.userAgent.includes('Chrome')) browserName = 'Chrome';
+        else if (navigator.userAgent.includes('Firefox')) browserName = 'Firefox';
+        else if (navigator.userAgent.includes('Safari')) browserName = 'Safari';
+        else if (navigator.userAgent.includes('Edge')) browserName = 'Edge';
+        document.getElementById('browserName').textContent = browserName;
+
+        // Viewport
+        document.getElementById('viewport').textContent = `${window.innerWidth}x${window.innerHeight}`;
+
+        // CSS Support tests
+        let cssSupport = [];
+        if (CSS.supports('display', 'flex')) cssSupport.push('Flexbox');
+        if (CSS.supports('display', 'grid')) cssSupport.push('Grid');
+        if (CSS.supports('background', 'linear-gradient(45deg, red, blue)')) cssSupport.push('Gradients');
+        document.getElementById('cssSupport').textContent = cssSupport.join(', ') || 'Limited';
+
+        // Font Awesome test
+        setTimeout(() => {
+            const icon = document.querySelector('.fas.fa-calendar-alt');
+            const computed = window.getComputedStyle(icon);
+            const fontFamily = computed.getPropertyValue('font-family');
+            document.getElementById('fontAwesome').textContent = 
+                fontFamily.includes('Font Awesome') ? '✅ Loaded' : '❌ Not loaded';
+        }, 1000);
+
+        // CSS Variables test
+        document.getElementById('cssVariables').textContent = 
+            CSS.supports('color', 'var(--test)') ? '✅ Supported' : '❌ Not supported';
+
+        // Flexbox test
+        document.getElementById('flexbox').textContent = 
+            CSS.supports('display', 'flex') ? '✅ Supported' : '❌ Not supported';
+
+        // Console logging for debugging
+        console.log('Browser Debug Page Loaded');
+        console.log('User Agent:', navigator.userAgent);
+        console.log('Window Size:', window.innerWidth + 'x' + window.innerHeight);
+    </script>
+</body>
+</html>
