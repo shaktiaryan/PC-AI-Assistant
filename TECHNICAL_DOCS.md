@@ -1,54 +1,74 @@
-# System Dashboard - Technical Documentation
+# PC AI Assistant Dashboard - Technical Documentation
 
-## Overview
+## Table of Contents
+1. [Architecture Overview](#architecture-overview)
+2. [Technology Stack](#technology-stack)
+3. [Project Structure](#project-structure)
+4. [API Documentation](#api-documentation)
+5. [Frontend Architecture](#frontend-architecture)
+6. [Backend Services](#backend-services)
+7. [Database Schema](#database-schema)
+8. [Security Implementation](#security-implementation)
+9. [Development Setup](#development-setup)
+10. [Testing](#testing)
+11. [Deployment](#deployment)
+12. [Performance Considerations](#performance-considerations)
+13. [Contributing Guidelines](#contributing-guidelines)
+14. [Troubleshooting](#troubleshooting)
 
-A comprehensive web-based system monitoring and file management dashboard built with FastAPI and modern web technologies. Provides real-time system metrics, GPU monitoring, and a full-featured file explorer with advanced sorting and search capabilities.
+## Architecture Overview
 
-## 🏗️ Architecture
+### System Architecture
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Web Browser   │───▶│   FastAPI App   │───▶│  System APIs    │
+│   (Frontend)    │    │   (Backend)     │    │  (OS/Hardware)  │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         │              ┌─────────────────┐              │
+         └─────────────▶│  Static Files   │              │
+                        │ (JS/CSS/HTML)   │              │
+                        └─────────────────┘              │
+                                 │                       │
+                        ┌─────────────────┐    ┌─────────────────┐
+                        │ Local JSON Data │    │ Ollama Service  │
+                        │  (Calendar)     │    │  (AI Assistant) │
+                        └─────────────────┘    └─────────────────┘
+```
 
-### Backend (Python)
-- **Framework**: FastAPI 
-- **Server**: Uvicorn with hot reload
-- **Python Version**: 3.13+
-- **API Design**: RESTful endpoints with async/await
+### Design Patterns
+- **MVC Architecture**: Model-View-Controller separation
+- **RESTful API**: Standard HTTP methods and status codes
+- **Single Page Application**: Dynamic content loading
+- **Modular Design**: Loosely coupled components
+- **Event-Driven**: Real-time updates and interactions
+
+## Technology Stack
+
+### Backend
+- **Python 3.8+**: Core programming language
+- **FastAPI**: Modern web framework for APIs
+- **Uvicorn**: ASGI server for FastAPI
+- **Psutil**: System and process utilities
+- **Jinja2**: Template engine for HTML rendering
+- **Requests**: HTTP client for external APIs
 
 ### Frontend
-- **Technologies**: HTML5, CSS3, Vanilla JavaScript
-- **Charts**: Chart.js for real-time data visualization
-- **UI**: Responsive design with CSS Grid/Flexbox
-- **Icons**: Font Awesome
+- **HTML5**: Semantic markup structure
+- **CSS3**: Modern styling with Grid and Flexbox
+- **JavaScript ES6+**: Dynamic functionality
+- **Chart.js**: Interactive charts and graphs
+- **Font Awesome**: Icon library
 
-### System Integration
-- **System Metrics**: psutil for cross-platform system information
-- **GPU Monitoring**: GPUtil with fallback detection (nvidia-smi, WMI)
-- **File Operations**: aiofiles for async file handling
-- **Security**: Custom path validation and sanitization
+### Development Tools
+- **pytest**: Testing framework
+- **Black**: Code formatting
+- **Flake8**: Code linting
+- **Coverage**: Test coverage analysis
 
-## 📁 Project Structure
-
-```
-system_dashboard/
-├── main.py                 # FastAPI application entry point
-├── api/
-│   ├── system_monitor.py   # System metrics endpoints
-│   └── file_explorer.py    # File management endpoints
-├── security/
-│   └── validators.py       # Security validation functions
-├── templates/
-│   └── dashboard.html      # Main dashboard template
-├── static/
-│   ├── dashboard.js        # Frontend JavaScript logic
-│   └── style.css          # CSS styles
-├── tests/
-│   └── test_dashboard.py   # Comprehensive test suite
-└── requirements.txt        # Python dependencies
-```
-
-## 🚀 Features
-
-### System Monitoring
-- **CPU**: Real-time usage per core, frequency, temperature
-- **Memory**: RAM and swap usage with visual charts
+### Optional Integrations
+- **Ollama**: Local LLM inference server
+- **System APIs**: OS-specific monitoring tools
 - **Disk**: Storage usage across all drives/partitions
 - **GPU**: Multi-GPU support with temperature and memory monitoring
 - **Battery**: Level, charging status, time remaining
